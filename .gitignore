@@ -1,0 +1,22 @@
+UI/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment files containing secrets
+.env
+.env.*
+
+# Vercel local configuration
+.vercel/
