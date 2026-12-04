@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breast Cancer Prediction</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-content">Breast Cancer Prediction</div>
+    </header>
+
+    <main>
+      <section id="welcome-screen" class="welcome-card card" aria-labelledby="welcome-title">
+        <h1 id="welcome-title">Welcome</h1>
+        <p class="welcome-intro">This tool helps estimate whether a breast mass is more likely<br>
+          benign or malignant using five cell measurement inputs.</p>
+        <h2>You will enter:</h2>
+        <ul class="measurement-list">
+          <li>Radius Worst</li>
+          <li>Texture Worst</li>
+          <li>Smoothness Worst</li>
+          <li>Concave Points Worst</li>
+          <li>Symmetry Worst</li>
+        </ul>
+        <p class="welcome-guidance">Review the prediction result and use it as decision support<br>
+          alongside professional medical judgment.</p>
+        <button id="start-prediction" class="primary start-button" type="button">Start Prediction</button>
+      </section>
+
+      <section id="input-screen" class="screen" aria-labelledby="input-title" hidden>
+        <h1 id="input-title" class="screen-title">Cell Measurements</h1>
+        <form id="prediction-form" novalidate autocomplete="off">
+          <div class="card input-card">
+            <div class="fields">
+              <div class="field">
+                <label for="radius-worst">Radius Worst</label>
+                <input id="radius-worst" name="radius_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="radius-worst-error">
+                <p id="radius-worst-error" class="field-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="texture-worst">Texture Worst</label>
+                <input id="texture-worst" name="texture_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="texture-worst-error">
+                <p id="texture-worst-error" class="field-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="smoothness-worst">Smoothness Worst</label>
+                <input id="smoothness-worst" name="smoothness_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="smoothness-worst-error">
+                <p id="smoothness-worst-error" class="field-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="concave-points-worst">Concave Points Worst</label>
+                <input id="concave-points-worst" name="concave_points_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="concave-points-worst-error">
+                <p id="concave-points-worst-error" class="field-error" hidden></p>
+              </div>
+              <div class="field field-centered">
+                <label for="symmetry-worst">Symmetry Worst</label>
+                <input id="symmetry-worst" name="symmetry_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="symmetry-worst-error">
+                <p id="symmetry-worst-error" class="field-error" hidden></p>
+              </div>
+            </div>
+          </div>
+          <div class="input-actions">
+            <button id="clear-all" class="secondary clear-button" type="button">Clear All</button>
+            <button class="primary predict-button" type="submit">Predict</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="loading-screen" class="screen" aria-labelledby="loading-title" hidden>
+        <h1 id="loading-title" class="screen-title">Prediction</h1>
+        <div class="card loading-card" aria-busy="true">
+          <div class="loading-ring" aria-hidden="true"><span></span></div>
+          <p class="loading-label" role="status">Predicting...</p>
+          <div class="loading-progress" aria-hidden="true"><span></span></div>
+          <button class="primary loading-button" type="button" disabled>Predicting...</button>
+        </div>
+      </section>
+
+      <section id="result-screen" class="screen" aria-labelledby="result-title" hidden>
+        <h1 id="result-title" class="screen-title">Prediction Result</h1>
+        <div class="card result-card">
+          <div id="class-banner" class="class-banner benign">
+            <p class="class-label">PREDICTED CLASS</p>
+            <h2 id="predicted-class">Benign</h2>
+          </div>
+          <h3 class="probabilities-title">Class Probabilities</h3>
+          <div class="probability benign-probability">
+            <div class="probability-label"><span>Benign</span><strong id="benign-percentage">87%</strong></div>
+            <div id="benign-bar" class="probability-track" role="progressbar" aria-label="Benign probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="87"><span></span></div>
+          </div>
+          <div class="probability malignant-probability">
+            <div class="probability-label"><span>Malignant</span><strong id="malignant-percentage">13%</strong></div>
+            <div id="malignant-bar" class="probability-track" role="progressbar" aria-label="Malignant probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="13"><span></span></div>
+          </div>
+          <div class="card-actions">
+            <button id="new-prediction" class="primary new-button" type="button">New Prediction</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="request-error-screen" class="screen" aria-labelledby="error-title" hidden>
+        <h1 id="error-title" class="screen-title">Prediction Result</h1>
+        <div class="card result-card">
+          <div class="request-error" role="alert">
+            <div class="error-heading">
+              <span class="error-icon" aria-hidden="true"></span>
+              <h2>Prediction Failed</h2>
+            </div>
+            <p>Unable to generate a prediction.<br>Please try again.</p>
+          </div>
+          <div class="card-actions">
+            <button id="back-to-input" class="secondary back-button" type="button">Back to Input</button>
+            <button id="try-again" class="primary retry-button" type="button">Try Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
