@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
 
-from backend.main import CLASS_NAMES, FEATURE_NAMES, MODEL_PATH, app
+from backend.main import CLASS_NAMES, FEATURE_NAMES, FRONTEND_PATH, MODEL_PATH, app
 
 SAMPLE = {
     "radius_worst": 17.2,
@@ -47,6 +47,18 @@ class PredictionTests(unittest.TestCase):
         response = self.client.get("/api/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_frontend_and_static_assets(self):
+        for url, filename, content_type in (
+            ("/", "index.html", "text/html"),
+            ("/static/style.css", "style.css", "text/css"),
+            ("/static/script.js", "script.js", "javascript"),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(content_type, response.headers["content-type"])
+                self.assertEqual(response.content, (FRONTEND_PATH / filename).read_bytes())
 
     def test_predictions_match_artifact(self):
         pipeline = joblib.load(MODEL_PATH)
@@ -186,7 +198,7 @@ class StartupTests(unittest.TestCase):
                     self.assertEqual(client.post("/api/predict", json=SAMPLE).status_code, 200)
             load.assert_called_once_with(MODEL_PATH)
 
-    def test_model_path_is_independent_of_working_directory(self):
+    def test_model_and_frontend_paths_are_independent_of_working_directory(self):
         original_directory = Path.cwd()
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as directory:
             try:
@@ -194,6 +206,8 @@ class StartupTests(unittest.TestCase):
                 with TestClient(app) as client:
                     response = client.post("/api/predict", json=SAMPLE)
                     self.assertEqual(response.status_code, 200, response.text)
+                    for url in ("/", "/static/style.css", "/static/script.js"):
+                        self.assertEqual(client.get(url).status_code, 200, url)
             finally:
                 os.chdir(original_directory)
 

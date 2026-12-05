@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Breast Cancer Prediction</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -83,18 +83,18 @@
       <section id="result-screen" class="screen" aria-labelledby="result-title" hidden>
         <h1 id="result-title" class="screen-title">Prediction Result</h1>
         <div class="card result-card">
-          <div id="class-banner" class="class-banner benign">
-            <p class="class-label">PREDICTED CLASS</p>
-            <h2 id="predicted-class">Benign</h2>
+          <div id="class-banner" class="class-banner">
+            <p class="class-label">MODEL PREDICTION · NOT A DIAGNOSIS</p>
+            <h2 id="predicted-class"></h2>
           </div>
           <h3 class="probabilities-title">Class Probabilities</h3>
           <div class="probability benign-probability">
-            <div class="probability-label"><span>Benign</span><strong id="benign-percentage">87%</strong></div>
-            <div id="benign-bar" class="probability-track" role="progressbar" aria-label="Benign probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="87"><span></span></div>
+            <div class="probability-label"><span>Benign</span><strong id="benign-percentage"></strong></div>
+            <div id="benign-bar" class="probability-track" role="progressbar" aria-label="Benign probability" aria-valuemin="0" aria-valuemax="100"><span></span></div>
           </div>
           <div class="probability malignant-probability">
-            <div class="probability-label"><span>Malignant</span><strong id="malignant-percentage">13%</strong></div>
-            <div id="malignant-bar" class="probability-track" role="progressbar" aria-label="Malignant probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="13"><span></span></div>
+            <div class="probability-label"><span>Malignant</span><strong id="malignant-percentage"></strong></div>
+            <div id="malignant-bar" class="probability-track" role="progressbar" aria-label="Malignant probability" aria-valuemin="0" aria-valuemax="100"><span></span></div>
           </div>
           <div class="card-actions">
             <button id="new-prediction" class="primary new-button" type="button">New Prediction</button>

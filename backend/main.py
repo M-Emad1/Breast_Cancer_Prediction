@@ -1,4 +1,4 @@
-"""Serve the existing fitted pipeline without additional preprocessing."""
+"""Serve the frontend and existing fitted pipeline without additional preprocessing."""
 
 import logging
 from contextlib import asynccontextmanager
@@ -9,12 +9,14 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 logger = logging.getLogger(__name__)
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "ml" / "pipeline.joblib"
+FRONTEND_PATH = Path(__file__).resolve().parents[1] / "frontend"
 FEATURE_NAMES = [
     "radius_worst",
     "texture_worst",
@@ -68,6 +70,12 @@ app = FastAPI(
     lifespan=lifespan,
     telemetry={"tracing": False, "metrics": False, "logs": False},
 )
+app.mount("/static", StaticFiles(directory=FRONTEND_PATH), name="static")
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def frontend() -> FileResponse:
+    return FileResponse(FRONTEND_PATH / "index.html")
 
 
 @app.exception_handler(RequestValidationError)

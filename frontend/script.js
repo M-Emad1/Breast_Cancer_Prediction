@@ -12,38 +12,7 @@ const screens = {
 let pendingPrediction;
 let isPredicting = false;
 let lastValues = null;
-
-// BEGIN PHASE 3.1 MOCKS — no API calls or model inference.
-// Direct previews: #welcome, #input, #validation, #loading, #benign,
-// #malignant, #request-error. Select a Predict outcome with
-// ?mock=benign (default), ?mock=malignant, or ?mock=request-error.
-// Replace this block and its call sites during backend integration.
-const mock = {
-  results: {
-    benign: { label: "Benign", benign: 87, malignant: 13 },
-    malignant: { label: "Malignant", benign: 13, malignant: 87 },
-  },
-
-  validationExample() {
-    form.reset();
-    form.elements.texture_worst.value = "abc";
-    form.elements.concave_points_worst.value = "-10";
-    showErrors({
-      texture_worst: "Enter a valid number",
-      concave_points_worst: "Enter a non-negative number",
-    });
-  },
-
-  // Values arrive as JSON-ready numbers; the fixture does not use them yet.
-  predict(_values, onComplete, retry) {
-    const selected = new URLSearchParams(window.location.search).get("mock");
-    const outcome = selected === "malignant" ? "malignant"
-      : selected === "request-error" && !retry ? "request-error" : "benign";
-    // A retry succeeds with the benign fixture after a simulated request error.
-    return window.setTimeout(() => onComplete(outcome), 1600);
-  },
-};
-// END PHASE 3.1 MOCKS
+let lastResult = null;
 
 function getInputError(input) {
   const text = input.value.trim();
@@ -89,23 +58,31 @@ function showErrors(errors = {}) {
   }
 }
 
-function renderResult(outcome) {
-  const result = mock.results[outcome];
-  document.querySelector("#class-banner").className = `class-banner ${outcome}`;
-  document.querySelector("#predicted-class").textContent = result.label;
+function renderResult(result) {
+  document.querySelector("#class-banner").className = `class-banner ${result.prediction.toLowerCase()}`;
+  document.querySelector("#predicted-class").textContent = result.prediction;
   for (const name of ["benign", "malignant"]) {
-    document.getElementById(`${name}-percentage`).textContent = `${result[name]}%`;
+    const percentage = result.probabilities[name] * 100;
+    document.getElementById(`${name}-percentage`).textContent = `${percentage.toFixed(2)}%`;
     const bar = document.getElementById(`${name}-bar`);
-    bar.setAttribute("aria-valuenow", result[name]);
-    bar.firstElementChild.style.width = `${result[name]}%`;
+    bar.setAttribute("aria-valuenow", percentage);
+    bar.firstElementChild.style.width = `${percentage}%`;
   }
 }
 
 function renderScreen(moveFocus = false) {
   let route = window.location.hash.slice(1) || "welcome";
-  const isResult = route === "benign" || route === "malignant";
+  let isResult = route === "benign" || route === "malignant";
   if ((!Object.hasOwn(screens, route) || route === "result") && route !== "validation" && !isResult) {
     route = "welcome";
+  }
+  // History and direct links cannot invent a result or an in-flight request.
+  if ((isResult && lastResult?.prediction.toLowerCase() !== route)
+      || (route === "loading" && !pendingPrediction)
+      || (route === "request-error" && !lastValues)) {
+    route = "input";
+    isResult = false;
+    window.history.replaceState(null, "", "#input");
   }
   const active = isResult ? "result" : route === "validation" ? "input" : route;
   for (const [name, screen] of Object.entries(screens)) {
@@ -115,10 +92,10 @@ function renderScreen(moveFocus = false) {
   form.querySelector('[type="submit"]').disabled = isPredicting;
   document.querySelector("#try-again").disabled = isPredicting;
   if (!isPredicting) {
-    window.clearTimeout(pendingPrediction);
+    pendingPrediction?.abort();
     pendingPrediction = undefined;
   }
-  if (isResult) renderResult(route);
+  if (isResult) renderResult(lastResult);
   const heading = screens[active].querySelector("h1");
   document.title = `${heading.textContent} | Breast Cancer Prediction`;
   if (moveFocus) {
@@ -135,17 +112,67 @@ function navigate(route) {
   renderScreen(true);
 }
 
-function startPrediction(values = lastValues, retry = false) {
-  if (isPredicting) return;
+async function startPrediction(values = lastValues) {
+  if (isPredicting || !values) return;
   lastValues = values;
+  lastResult = null;
+  const request = new AbortController();
+  pendingPrediction = request;
   navigate("loading");
-  pendingPrediction = mock.predict(values, navigate, retry);
+  try {
+    const response = await fetch("/api/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+      signal: request.signal,
+    });
+    if (response.status === 422) {
+      const body = await response.json();
+      if (pendingPrediction !== request) return;
+      const errors = {};
+      if (Array.isArray(body?.detail)) {
+        for (const error of body.detail) {
+          const field = Array.isArray(error?.loc) ? error.loc[1] : null;
+          if (Object.hasOwn(values, field) && typeof error.msg === "string") {
+            errors[field] = error.msg;
+          }
+        }
+      }
+      if (!Object.keys(errors).length) throw new Error("Unexpected validation response.");
+      showErrors(errors);
+      pendingPrediction = undefined;
+      navigate("validation");
+      form.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
+    if (!response.ok) throw new Error("Prediction request failed.");
+    const result = await response.json();
+    if (pendingPrediction !== request) return;
+    const probabilities = result?.probabilities;
+    if (!["Benign", "Malignant"].includes(result?.prediction)
+        || !probabilities
+        || ![probabilities.benign, probabilities.malignant].every(
+          (value) => Number.isFinite(value) && value >= 0 && value <= 1
+        )
+        || Math.abs(probabilities.benign + probabilities.malignant - 1) > 1e-6) {
+      throw new Error("Unexpected prediction response.");
+    }
+    lastResult = result;
+    pendingPrediction = undefined;
+    navigate(result.prediction.toLowerCase());
+  } catch {
+    if (pendingPrediction === request && !request.signal.aborted) {
+      pendingPrediction = undefined;
+      navigate("request-error");
+    }
+  }
 }
 
 function resetForm() {
   form.reset();
   showErrors();
   lastValues = null;
+  lastResult = null;
   navigate("input");
   inputs[0].focus();
 }
@@ -157,7 +184,7 @@ document.querySelector("#start-prediction").addEventListener("click", () => {
 document.querySelector("#clear-all").addEventListener("click", resetForm);
 document.querySelector("#new-prediction").addEventListener("click", resetForm);
 document.querySelector("#back-to-input").addEventListener("click", () => navigate("input"));
-document.querySelector("#try-again").addEventListener("click", () => startPrediction(lastValues, true));
+document.querySelector("#try-again").addEventListener("click", () => startPrediction());
 
 for (const input of inputs) {
   input.addEventListener("blur", () => setFieldError(input, getInputError(input)));
@@ -182,6 +209,4 @@ form.addEventListener("submit", (event) => {
 });
 
 window.addEventListener("hashchange", () => renderScreen(true));
-// Seed only a direct mock preview, never a real validation attempt or history visit.
-if (window.location.hash === "#validation") mock.validationExample();
 renderScreen();
