@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{UI/**,**/.venv/**,**/venv/**,**/__pycache__/**,**/.ipynb_checkpoints/**,ml/cancer_main.ipynb,ml/data.csv,backend/test_main.py}"
+    }
+  }
+}
