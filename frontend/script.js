@@ -10,6 +10,8 @@ const screens = {
   "request-error": document.querySelector("#request-error-screen"),
 };
 let pendingPrediction;
+let isPredicting = false;
+let lastValues = null;
 
 // BEGIN PHASE 3.1 MOCKS — no API calls or model inference.
 // Direct previews: #welcome, #input, #validation, #loading, #benign,
@@ -32,21 +34,8 @@ const mock = {
     });
   },
 
-  // Only basic feedback for the mock flow. Full validation is Phase 3.2.
-  errors() {
-    const errors = {};
-    for (const input of inputs) {
-      const value = input.value.trim();
-      if (value === "" || !Number.isFinite(Number(value))) {
-        errors[input.name] = "Enter a valid number";
-      } else if (Number(value) < 0) {
-        errors[input.name] = "Enter a non-negative number";
-      }
-    }
-    return errors;
-  },
-
-  predict(onComplete, retry) {
+  // Values arrive as JSON-ready numbers; the fixture does not use them yet.
+  predict(_values, onComplete, retry) {
     const selected = new URLSearchParams(window.location.search).get("mock");
     const outcome = selected === "malignant" ? "malignant"
       : selected === "request-error" && !retry ? "request-error" : "benign";
@@ -56,16 +45,47 @@ const mock = {
 };
 // END PHASE 3.1 MOCKS
 
+function getInputError(input) {
+  const text = input.value.trim();
+  const label = input.labels[0].textContent;
+  if (text === "") return `${label} is required.`;
+
+  // Decimal notation (including exponents), without JavaScript-only hex/binary syntax.
+  const isDecimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+  const value = Number(text);
+  if (!isDecimal || !Number.isFinite(value)) {
+    return `${label}: enter a finite number.`;
+  }
+  if (value < 0) return `${label}: enter zero or greater.`;
+  return "";
+}
+
+function validateForm() {
+  const errors = {};
+  const values = {};
+  for (const input of inputs) {
+    const error = getInputError(input);
+    if (error) {
+      errors[input.name] = error;
+    } else {
+      values[input.name] = Number(input.value.trim());
+    }
+  }
+  return { errors, values };
+}
+
+function setFieldError(input, error = "") {
+  document.getElementById(`${input.id}-error`).textContent = error;
+  if (error) {
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
+}
+
 function showErrors(errors = {}) {
   for (const input of inputs) {
-    const message = document.getElementById(`${input.id}-error`);
-    message.textContent = errors[input.name] || "";
-    message.hidden = !errors[input.name];
-    if (errors[input.name]) {
-      input.setAttribute("aria-invalid", "true");
-    } else {
-      input.removeAttribute("aria-invalid");
-    }
+    setFieldError(input, errors[input.name]);
   }
 }
 
@@ -81,8 +101,7 @@ function renderResult(outcome) {
   }
 }
 
-function renderScreen() {
-  window.clearTimeout(pendingPrediction);
+function renderScreen(moveFocus = false) {
   let route = window.location.hash.slice(1) || "welcome";
   const isResult = route === "benign" || route === "malignant";
   if ((!Object.hasOwn(screens, route) || route === "result") && route !== "validation" && !isResult) {
@@ -92,49 +111,77 @@ function renderScreen() {
   for (const [name, screen] of Object.entries(screens)) {
     screen.hidden = name !== active;
   }
-  if (route === "validation" && !form.querySelector('[aria-invalid="true"]')) {
-    mock.validationExample();
-  } else if (route === "input") {
-    showErrors();
+  isPredicting = active === "loading";
+  form.querySelector('[type="submit"]').disabled = isPredicting;
+  document.querySelector("#try-again").disabled = isPredicting;
+  if (!isPredicting) {
+    window.clearTimeout(pendingPrediction);
+    pendingPrediction = undefined;
   }
   if (isResult) renderResult(route);
-  document.title = `${screens[active].querySelector("h1").textContent} | Breast Cancer Prediction`;
+  const heading = screens[active].querySelector("h1");
+  document.title = `${heading.textContent} | Breast Cancer Prediction`;
+  if (moveFocus) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
 
 function navigate(route) {
   if (window.location.hash !== `#${route}`) {
     window.history.pushState(null, "", `#${route}`);
   }
-  renderScreen();
+  renderScreen(true);
 }
 
-function startPrediction(retry = false) {
+function startPrediction(values = lastValues, retry = false) {
+  if (isPredicting) return;
+  lastValues = values;
   navigate("loading");
-  pendingPrediction = mock.predict(navigate, retry);
+  pendingPrediction = mock.predict(values, navigate, retry);
 }
 
 function resetForm() {
   form.reset();
   showErrors();
+  lastValues = null;
   navigate("input");
+  inputs[0].focus();
 }
 
-document.querySelector("#start-prediction").addEventListener("click", () => navigate("input"));
+document.querySelector("#start-prediction").addEventListener("click", () => {
+  navigate("input");
+  inputs[0].focus();
+});
 document.querySelector("#clear-all").addEventListener("click", resetForm);
 document.querySelector("#new-prediction").addEventListener("click", resetForm);
 document.querySelector("#back-to-input").addEventListener("click", () => navigate("input"));
-document.querySelector("#try-again").addEventListener("click", () => startPrediction(true));
+document.querySelector("#try-again").addEventListener("click", () => startPrediction(lastValues, true));
+
+for (const input of inputs) {
+  input.addEventListener("blur", () => setFieldError(input, getInputError(input)));
+  input.addEventListener("input", () => {
+    if (input.hasAttribute("aria-invalid")) {
+      setFieldError(input, getInputError(input));
+    }
+  });
+}
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const errors = mock.errors();
+  if (isPredicting) return;
+  const { errors, values } = validateForm();
   showErrors(errors);
   if (Object.keys(errors).length) {
     navigate("validation");
+    form.querySelector('[aria-invalid="true"]').focus();
     return;
   }
-  startPrediction();
+  startPrediction(values);
 });
 
-window.addEventListener("hashchange", renderScreen);
+window.addEventListener("hashchange", () => renderScreen(true));
+// Seed only a direct mock preview, never a real validation attempt or history visit.
+if (window.location.hash === "#validation") mock.validationExample();
 renderScreen();

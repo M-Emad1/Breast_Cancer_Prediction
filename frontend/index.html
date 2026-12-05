@@ -33,33 +33,33 @@
 
       <section id="input-screen" class="screen" aria-labelledby="input-title" hidden>
         <h1 id="input-title" class="screen-title">Cell Measurements</h1>
-        <form id="prediction-form" novalidate autocomplete="off">
+        <form id="prediction-form" novalidate autocomplete="off" spellcheck="false">
           <div class="card input-card">
             <div class="fields">
               <div class="field">
                 <label for="radius-worst">Radius Worst</label>
-                <input id="radius-worst" name="radius_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="radius-worst-error">
-                <p id="radius-worst-error" class="field-error" hidden></p>
+                <input id="radius-worst" name="radius_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="radius-worst-error" required>
+                <p id="radius-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
               </div>
               <div class="field">
                 <label for="texture-worst">Texture Worst</label>
-                <input id="texture-worst" name="texture_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="texture-worst-error">
-                <p id="texture-worst-error" class="field-error" hidden></p>
+                <input id="texture-worst" name="texture_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="texture-worst-error" required>
+                <p id="texture-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
               </div>
               <div class="field">
                 <label for="smoothness-worst">Smoothness Worst</label>
-                <input id="smoothness-worst" name="smoothness_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="smoothness-worst-error">
-                <p id="smoothness-worst-error" class="field-error" hidden></p>
+                <input id="smoothness-worst" name="smoothness_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="smoothness-worst-error" required>
+                <p id="smoothness-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
               </div>
               <div class="field">
                 <label for="concave-points-worst">Concave Points Worst</label>
-                <input id="concave-points-worst" name="concave_points_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="concave-points-worst-error">
-                <p id="concave-points-worst-error" class="field-error" hidden></p>
+                <input id="concave-points-worst" name="concave_points_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="concave-points-worst-error" required>
+                <p id="concave-points-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
               </div>
               <div class="field field-centered">
                 <label for="symmetry-worst">Symmetry Worst</label>
-                <input id="symmetry-worst" name="symmetry_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="symmetry-worst-error">
-                <p id="symmetry-worst-error" class="field-error" hidden></p>
+                <input id="symmetry-worst" name="symmetry_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="symmetry-worst-error" required>
+                <p id="symmetry-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
               </div>
             </div>
           </div>
