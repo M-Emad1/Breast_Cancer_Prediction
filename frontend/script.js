@@ -1,7 +1,7 @@
 "use strict";
 
 const form = document.querySelector("#prediction-form");
-const inputs = [...form.querySelectorAll("input")];
+const inputs = [...form.querySelectorAll('input[type="text"]')];
 const screens = {
   welcome: document.querySelector("#welcome-screen"),
   input: document.querySelector("#input-screen"),
@@ -55,6 +55,27 @@ function setFieldError(input, error = "") {
 function showErrors(errors = {}) {
   for (const input of inputs) {
     setFieldError(input, errors[input.name]);
+  }
+}
+
+function updateSliderFill(slider) {
+  const progress = (Number(slider.value) - Number(slider.min))
+    / (Number(slider.max) - Number(slider.min)) * 100;
+  slider.style.setProperty("--range-progress", `${progress}%`);
+}
+
+function syncSlider(input) {
+  const info = document.getElementById(`${input.id}-info`);
+  info.textContent = "";
+  // Invalid or incomplete text leaves the thumb at its last valid position.
+  if (getInputError(input)) return;
+  const slider = document.getElementById(`${input.id}-slider`);
+  const value = Number(input.value.trim());
+  // Only the thumb is constrained to the observed range; preserve the exact text.
+  slider.value = Math.min(Number(slider.max), Math.max(Number(slider.min), value));
+  updateSliderFill(slider);
+  if (value < Number(slider.min) || value > Number(slider.max)) {
+    info.textContent = "Outside dataset range; prediction is still available.";
   }
 }
 
@@ -170,6 +191,7 @@ async function startPrediction(values = lastValues) {
 
 function resetForm() {
   form.reset();
+  inputs.forEach(syncSlider);
   showErrors();
   lastValues = null;
   lastResult = null;
@@ -181,14 +203,22 @@ document.querySelector("#start-prediction").addEventListener("click", () => {
   navigate("input");
   inputs[0].focus();
 });
-document.querySelector("#clear-all").addEventListener("click", resetForm);
+document.querySelector("#reset-inputs").addEventListener("click", resetForm);
 document.querySelector("#new-prediction").addEventListener("click", resetForm);
 document.querySelector("#back-to-input").addEventListener("click", () => navigate("input"));
 document.querySelector("#try-again").addEventListener("click", () => startPrediction());
 
 for (const input of inputs) {
+  const slider = document.getElementById(`${input.id}-slider`);
+  syncSlider(input);
+  slider.addEventListener("input", () => {
+    input.value = slider.value;
+    syncSlider(input);
+    setFieldError(input);
+  });
   input.addEventListener("blur", () => setFieldError(input, getInputError(input)));
   input.addEventListener("input", () => {
+    syncSlider(input);
     if (input.hasAttribute("aria-invalid")) {
       setFieldError(input, getInputError(input));
     }

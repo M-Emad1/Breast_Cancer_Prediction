@@ -14,57 +14,105 @@
     </header>
 
     <main>
-      <section id="welcome-screen" class="welcome-card card" aria-labelledby="welcome-title">
-        <h1 id="welcome-title">Welcome</h1>
-        <p class="welcome-intro">This tool helps estimate whether a breast mass is more likely<br>
-          benign or malignant using five cell measurement inputs.</p>
-        <h2>You will enter:</h2>
-        <ul class="measurement-list">
-          <li>Radius Worst</li>
-          <li>Texture Worst</li>
-          <li>Smoothness Worst</li>
-          <li>Concave Points Worst</li>
-          <li>Symmetry Worst</li>
-        </ul>
-        <p class="welcome-guidance">Review the prediction result and use it as decision support<br>
-          alongside professional medical judgment.</p>
-        <button id="start-prediction" class="primary start-button" type="button">Start Prediction</button>
+      <section id="welcome-screen" class="screen" aria-labelledby="welcome-title">
+        <h1 id="welcome-title" class="screen-title">Welcome</h1>
+        <div class="welcome-card card">
+          <div class="welcome-copy">
+            <h2>Breast cancer prediction</h2>
+            <p class="welcome-tagline">Five measurements. One prediction.</p>
+            <p class="welcome-intro">Explore a machine learning model that classifies<br>
+              breast masses as benign or malignant using<br>
+              five measurements of cell nuclei.</p>
+            <button id="start-prediction" class="primary start-button" type="button">Start Prediction</button>
+            <p class="welcome-guidance">Academic prototype — not a medical diagnosis.</p>
+          </div>
+          <aside class="how-it-works" aria-labelledby="how-it-works-title">
+            <h2 id="how-it-works-title">How it works</h2>
+            <ol class="welcome-steps">
+              <li>
+                <h3><span class="step-number" aria-hidden="true">1</span>Enter measurements</h3>
+                <p>Adjust five sliders or type <br>the exact values.</p>
+              </li>
+              <li>
+                <h3><span class="step-number" aria-hidden="true">2</span>Review the result</h3>
+                <p>See the predicted class and <br>both model probabilities.</p>
+              </li>
+            </ol>
+          </aside>
+        </div>
       </section>
 
       <section id="input-screen" class="screen" aria-labelledby="input-title" hidden>
         <h1 id="input-title" class="screen-title">Cell Measurements</h1>
         <form id="prediction-form" novalidate autocomplete="off" spellcheck="false">
           <div class="card input-card">
+            <p class="input-guidance">Adjust the sliders or enter exact measurements.</p>
             <div class="fields">
               <div class="field">
-                <label for="radius-worst">Radius Worst</label>
-                <input id="radius-worst" name="radius_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="radius-worst-error" required>
-                <p id="radius-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                <div class="field-heading">
+                  <label id="radius-worst-label" for="radius-worst">Radius Worst</label>
+                  <input id="radius-worst" name="radius_worst" type="text" inputmode="decimal" value="14.97" aria-describedby="range-guidance radius-worst-info radius-worst-error" required>
+                </div>
+                <input id="radius-worst-slider" class="measurement-slider" type="range" min="7.93" max="36.04" step="0.001" value="14.97" aria-labelledby="radius-worst-label" aria-describedby="range-guidance radius-worst-info">
+                <div class="range-labels" aria-hidden="true"><span>7.93</span><span>36.04</span></div>
+                <div class="field-messages">
+                  <p id="radius-worst-info" class="field-info" aria-live="polite"></p>
+                  <p id="radius-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                </div>
               </div>
               <div class="field">
-                <label for="texture-worst">Texture Worst</label>
-                <input id="texture-worst" name="texture_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="texture-worst-error" required>
-                <p id="texture-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                <div class="field-heading">
+                  <label id="texture-worst-label" for="texture-worst">Texture Worst</label>
+                  <input id="texture-worst" name="texture_worst" type="text" inputmode="decimal" value="25.41" aria-describedby="range-guidance texture-worst-info texture-worst-error" required>
+                </div>
+                <input id="texture-worst-slider" class="measurement-slider" type="range" min="12.02" max="49.54" step="0.01" value="25.41" aria-labelledby="texture-worst-label" aria-describedby="range-guidance texture-worst-info">
+                <div class="range-labels" aria-hidden="true"><span>12.02</span><span>49.54</span></div>
+                <div class="field-messages">
+                  <p id="texture-worst-info" class="field-info" aria-live="polite"></p>
+                  <p id="texture-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                </div>
               </div>
               <div class="field">
-                <label for="smoothness-worst">Smoothness Worst</label>
-                <input id="smoothness-worst" name="smoothness_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="smoothness-worst-error" required>
-                <p id="smoothness-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                <div class="field-heading">
+                  <label id="smoothness-worst-label" for="smoothness-worst">Smoothness Worst</label>
+                  <input id="smoothness-worst" name="smoothness_worst" type="text" inputmode="decimal" value="0.1313" aria-describedby="range-guidance smoothness-worst-info smoothness-worst-error" required>
+                </div>
+                <input id="smoothness-worst-slider" class="measurement-slider" type="range" min="0.07117" max="0.2226" step="0.00001" value="0.1313" aria-labelledby="smoothness-worst-label" aria-describedby="range-guidance smoothness-worst-info">
+                <div class="range-labels" aria-hidden="true"><span>0.07117</span><span>0.2226</span></div>
+                <div class="field-messages">
+                  <p id="smoothness-worst-info" class="field-info" aria-live="polite"></p>
+                  <p id="smoothness-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                </div>
               </div>
               <div class="field">
-                <label for="concave-points-worst">Concave Points Worst</label>
-                <input id="concave-points-worst" name="concave_points_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="concave-points-worst-error" required>
-                <p id="concave-points-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                <div class="field-heading">
+                  <label id="concave-points-worst-label" for="concave-points-worst">Concave Points Worst</label>
+                  <input id="concave-points-worst" name="concave_points_worst" type="text" inputmode="decimal" value="0.09993" aria-describedby="range-guidance concave-points-worst-info concave-points-worst-error" required>
+                </div>
+                <input id="concave-points-worst-slider" class="measurement-slider" type="range" min="0" max="0.291" step="0.000001" value="0.09993" aria-labelledby="concave-points-worst-label" aria-describedby="range-guidance concave-points-worst-info">
+                <div class="range-labels" aria-hidden="true"><span>0</span><span>0.291</span></div>
+                <div class="field-messages">
+                  <p id="concave-points-worst-info" class="field-info" aria-live="polite"></p>
+                  <p id="concave-points-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                </div>
               </div>
               <div class="field field-centered">
-                <label for="symmetry-worst">Symmetry Worst</label>
-                <input id="symmetry-worst" name="symmetry_worst" type="text" inputmode="decimal" placeholder="Enter number" aria-describedby="symmetry-worst-error" required>
-                <p id="symmetry-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                <div class="field-heading">
+                  <label id="symmetry-worst-label" for="symmetry-worst">Symmetry Worst</label>
+                  <input id="symmetry-worst" name="symmetry_worst" type="text" inputmode="decimal" value="0.2822" aria-describedby="range-guidance symmetry-worst-info symmetry-worst-error" required>
+                </div>
+                <input id="symmetry-worst-slider" class="measurement-slider" type="range" min="0.1565" max="0.6638" step="0.0001" value="0.2822" aria-labelledby="symmetry-worst-label" aria-describedby="range-guidance symmetry-worst-info">
+                <div class="range-labels" aria-hidden="true"><span>0.1565</span><span>0.6638</span></div>
+                <div class="field-messages">
+                  <p id="symmetry-worst-info" class="field-info" aria-live="polite"></p>
+                  <p id="symmetry-worst-error" class="field-error" aria-live="polite" aria-atomic="true"></p>
+                </div>
               </div>
             </div>
+            <p id="range-guidance" class="range-guidance">Slider ranges are observed dataset values, not medical limits.</p>
           </div>
           <div class="input-actions">
-            <button id="clear-all" class="secondary clear-button" type="button">Clear All</button>
+            <button id="reset-inputs" class="secondary reset-button" type="button">Reset</button>
             <button class="primary predict-button" type="submit">Predict</button>
           </div>
         </form>
