@@ -387,16 +387,8 @@ button:disabled {
   color: var(--red);
 }
 
-.field-info, .range-guidance {
+.field-info {
   color: var(--muted);
-}
-
-.range-guidance {
-  position: absolute;
-  inset: auto 42px 17px;
-  text-align: center;
-  font-size: 14px;
-  line-height: 20px;
 }
 
 .input-actions {
@@ -708,10 +700,6 @@ button:disabled {
     line-height: 18px;
   }
 
-  .range-guidance {
-    bottom: 14px;
-  }
-
   .welcome-card {
     min-height: 500px;
     padding: 32px 42px;
@@ -867,10 +855,6 @@ button:disabled {
 
   .field-error, .field-info {
     font-size: 16px;
-  }
-
-  .range-guidance {
-    position: static;
   }
 
   .input-actions {

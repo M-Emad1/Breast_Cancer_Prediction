@@ -196,16 +196,16 @@ function resetForm() {
   lastValues = null;
   lastResult = null;
   navigate("input");
-  inputs[0].focus();
 }
 
 document.querySelector("#start-prediction").addEventListener("click", () => {
   navigate("input");
-  inputs[0].focus();
 });
 document.querySelector("#reset-inputs").addEventListener("click", resetForm);
 document.querySelector("#new-prediction").addEventListener("click", resetForm);
-document.querySelector("#back-to-input").addEventListener("click", () => navigate("input"));
+document.querySelectorAll("#result-back-to-input, #back-to-input").forEach((button) => {
+  button.addEventListener("click", () => navigate("input"));
+});
 document.querySelector("#try-again").addEventListener("click", () => startPrediction());
 
 for (const input of inputs) {
