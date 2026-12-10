@@ -15,12 +15,19 @@ The pipeline scales the measurements and runs `predict()` and `predict_proba()`.
 The backend loads the saved pipeline once per worker during startup and checks its feature names and class labels. It does not retrain the model during requests.
 
 ```mermaid
-flowchart LR
-    A[Browser: HTML, CSS, JavaScript] -->|POST /api/predict: JSON| B[FastAPI: validate inputs]
-    B -->|Five ordered measurements| C[StandardScaler]
-    C --> D[Logistic Regression]
-    D -->|Class and probabilities| B
-    B -->|JSON response| A
+%%{init: {"flowchart": {"nodeSpacing": 50, "rankSpacing": 90}}}%%
+flowchart TB
+    accTitle: Breast Cancer Prediction Architecture
+    accDescr: The frontend exchanges JSON with the backend, which sends input features to the ML pipeline and receives prediction and probabilities.
+
+    Frontend["Frontend<br/>HTML, CSS, Vanilla JavaScript"]
+    Backend["Backend<br/>FastAPI, Pydantic"]
+    ML["ML Pipeline<br/>pipeline.joblib<br/>StandardScaler → Logistic Regression"]
+
+    Frontend -->|"JSON Request (POST /api/predict)"| Backend
+    Backend -->|"JSON Response"| Frontend
+    Backend -->|"Input Features"| ML
+    ML -->|"Prediction and Probabilities"| Backend
 ```
 
 ## Vercel deployment
